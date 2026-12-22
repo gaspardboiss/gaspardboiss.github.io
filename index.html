@@ -28,7 +28,7 @@
             --border-hover: rgba(255, 255, 255, 0.3);
         }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         html { scroll-behavior: smooth; }
 
         body {
@@ -502,62 +502,169 @@
         .gallery-thumb-item:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.3); }
         .gallery-thumb-item:hover img { transform: scale(1.04); }
 
-        .lightbox-view { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 70vh; position: relative; }
-        
-        .lightbox-back-btn { 
-            align-self: flex-start; 
-            margin-bottom: 20px; 
-            background: transparent; 
-            border: 1px solid var(--border-subtle); 
-            color: #fff; 
-            padding: 10px 20px; 
-            border-radius: 4px; 
-            cursor: pointer; 
-            font-size: 0.75rem; 
-            text-transform: uppercase; 
-            letter-spacing: 2px; 
-            display: flex; 
-            align-items: center; 
-            gap: 8px; 
-            transition: all 0.3s; 
+        /* --- MODE PLEIN ÉCRAN & ZOOM INTERACTIF (LIGHTBOX) --- */
+        .modal-overlay.lightbox-mode {
+            padding: 15px;
+            overflow: hidden;
         }
-        
-        .lightbox-back-btn:hover { background: rgba(255, 255, 255, 0.1); }
-        
-        .lightbox-media-wrapper { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; max-height: 75vh; }
-        
-        .lightbox-img-full { 
-            max-width: 90vw; 
-            max-height: 75vh; 
-            border-radius: 4px; 
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7); 
-            object-fit: contain; 
-            user-select: none; 
+        .modal-overlay.lightbox-mode .modal-container {
+            max-width: 100%;
+            height: calc(100vh - 30px);
+            display: flex;
+            flex-direction: column;
         }
-        
-        .lightbox-arrow { 
-            position: absolute; 
-            top: 50%; 
-            transform: translateY(-50%); 
-            background: rgba(0, 0, 0, 0.6); 
-            color: #ffffff; 
-            border: 1px solid rgba(255, 255, 255, 0.15); 
-            width: 46px; 
-            height: 46px; 
-            border-radius: 50%; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            font-size: 1rem; 
-            cursor: pointer; 
-            z-index: 10; 
-            transition: background 0.3s; 
+        .modal-overlay.lightbox-mode .modal-header {
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            flex-shrink: 0;
         }
-        
+        .modal-overlay.lightbox-mode #modal-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .lightbox-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            flex: 1;
+            min-height: 0;
+            position: relative;
+        }
+
+        .lightbox-topbar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .lightbox-back-btn {
+            background: transparent;
+            border: 1px solid var(--border-subtle);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s;
+        }
+        .lightbox-back-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+        .lightbox-counter {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+        }
+
+        .lightbox-media-wrapper {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 4px;
+            background: rgba(0, 0, 0, 0.35);
+            touch-action: none;
+        }
+
+        .lightbox-img-full {
+            max-width: 94vw;
+            max-height: 100%;
+            object-fit: contain;
+            user-select: none;
+            -webkit-user-drag: none;
+            transform-origin: center center;
+            transition: transform 0.12s ease-out;
+            will-change: transform;
+            cursor: zoom-in;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+        }
+        .lightbox-img-full.is-zoomed { cursor: grab; }
+        .lightbox-img-full.is-dragging {
+            cursor: grabbing;
+            transition: none;
+        }
+
+        .lightbox-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.65);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            cursor: pointer;
+            z-index: 10;
+            transition: background 0.25s, color 0.25s;
+        }
         .lightbox-arrow:hover { background: #ffffff; color: #000000; }
-        .lightbox-arrow.prev { left: 10px; }
-        .lightbox-arrow.next { right: 10px; }
-        .lightbox-counter { margin-top: 15px; color: var(--text-muted); font-size: 0.8rem; letter-spacing: 2px; }
+        .lightbox-arrow.prev { left: 14px; }
+        .lightbox-arrow.next { right: 14px; }
+
+        .lightbox-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            border-radius: 30px;
+            flex-shrink: 0;
+        }
+
+        .zoom-btn {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            transition: background 0.2s, color 0.2s;
+        }
+        .zoom-btn:hover { background: #ffffff; color: #000000; }
+
+        .zoom-level {
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            min-width: 44px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .zoom-hint {
+            font-size: 0.65rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.35);
+            margin-left: 6px;
+        }
 
         .video-section-title, .photo-section-title { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 2px; color: #fff; margin: 30px 0 15px 0; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle); }
         .video-section-title:first-child, .photo-section-title:first-child { margin-top: 0; }
@@ -598,6 +705,8 @@
             .card.span-6 { grid-column: span 12; aspect-ratio: 16/10; }
             .photo-gallery-grid { column-count: 1; }
             .video-grid { grid-template-columns: 1fr; }
+            .zoom-hint { display: none; }
+            .lightbox-img-full { max-width: 100%; }
         }
     </style>
 </head>
@@ -878,22 +987,55 @@
             }
         };
 
-        let currentActiveKey = null, flatPhotos = [], currentPhotoIndex = 0, isLightboxView = false, touchStartX = 0, touchEndX = 0;
+        let currentActiveKey = null, flatPhotos = [], currentPhotoIndex = 0, isLightboxView = false;
+        let touchStartX = 0, touchEndX = 0;
+
+        // État du zoom / déplacement
+        let zoomScale = 1, panX = 0, panY = 0;
+        let isDragging = false, dragStartX = 0, dragStartY = 0;
+        const MIN_ZOOM = 1, MAX_ZOOM = 4;
+
+        function resetZoom() {
+            zoomScale = 1;
+            panX = 0;
+            panY = 0;
+            applyZoomTransform();
+        }
+
+        function applyZoomTransform() {
+            const img = document.getElementById('lightbox-active-img');
+            const label = document.getElementById('zoom-level-label');
+            if (!img) return;
+            if (zoomScale <= 1) {
+                panX = 0;
+                panY = 0;
+                img.classList.remove('is-zoomed');
+            } else {
+                img.classList.add('is-zoomed');
+            }
+            img.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoomScale})`;
+            if (label) label.textContent = Math.round(zoomScale * 100) + '%';
+        }
+
+        function changeZoom(delta) {
+            zoomScale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +(zoomScale + delta).toFixed(2)));
+            applyZoomTransform();
+        }
 
         function openPhotoModal(key, title) {
-            currentActiveKey = key; 
+            currentActiveKey = key;
             const data = photoGalleries[key];
-            if(!data) return;
-            
-            // Aplatir la liste globale des images de toutes les sections pour la lightbox
+            if (!data) return;
+
             flatPhotos = [];
             data.sections.forEach(sec => {
                 sec.images.forEach(img => flatPhotos.push(img));
             });
 
             document.getElementById('modal-title').textContent = title;
-            isLightboxView = false; 
-            renderPhotoGrid(); 
+            isLightboxView = false;
+            document.getElementById('modal-overlay').classList.remove('lightbox-mode');
+            renderPhotoGrid();
             showModal();
         }
 
@@ -901,10 +1043,10 @@
             const body = document.getElementById('modal-body');
             const data = photoGalleries[currentActiveKey];
             let html = '';
-            
+
             let globalIndexCounter = 0;
             data.sections.forEach(sec => {
-                if(sec.heading) html += `<h4 class="photo-section-title">${sec.heading}</h4>`;
+                if (sec.heading) html += `<h4 class="photo-section-title">${sec.heading}</h4>`;
                 html += '<div class="photo-gallery-grid">';
                 sec.images.forEach((src) => {
                     const currentIndex = globalIndexCounter;
@@ -917,36 +1059,147 @@
         }
 
         function openLightbox(index) {
-            isLightboxView = true; currentPhotoIndex = index; renderLightbox();
+            isLightboxView = true;
+            currentPhotoIndex = index;
+            document.getElementById('modal-overlay').classList.add('lightbox-mode');
+            renderLightbox();
         }
 
         function renderLightbox() {
+            zoomScale = 1; panX = 0; panY = 0;
             const body = document.getElementById('modal-body');
             const src = flatPhotos[currentPhotoIndex];
+
             body.innerHTML = `
                 <div class="lightbox-view">
-                    <button class="lightbox-back-btn" onclick="backToGrid()">Retour à la galerie</button>
-                    <div class="lightbox-media-wrapper">
+                    <div class="lightbox-topbar">
+                        <button class="lightbox-back-btn" onclick="backToGrid()">
+                            <i class="fas fa-arrow-left"></i> Galerie
+                        </button>
+                        <div class="lightbox-counter">${currentPhotoIndex + 1} / ${flatPhotos.length}</div>
+                    </div>
+
+                    <div class="lightbox-media-wrapper" id="lightbox-stage">
                         <div class="lightbox-arrow prev" onclick="prevPhoto(event)"><i class="fas fa-chevron-left"></i></div>
-                        <img class="lightbox-img-full" src="${src}" alt="Grand format ${currentPhotoIndex + 1}" loading="lazy" decoding="async">
+                        <img id="lightbox-active-img" class="lightbox-img-full" src="${src}" alt="Grand format ${currentPhotoIndex + 1}" decoding="async">
                         <div class="lightbox-arrow next" onclick="nextPhoto(event)"><i class="fas fa-chevron-right"></i></div>
                     </div>
-                    <div class="lightbox-counter">${currentPhotoIndex + 1} / ${flatPhotos.length}</div>
+
+                    <div class="lightbox-controls">
+                        <button class="zoom-btn" onclick="changeZoom(-0.5)" title="Dézoomer"><i class="fas fa-minus"></i></button>
+                        <span class="zoom-level" id="zoom-level-label">100%</span>
+                        <button class="zoom-btn" onclick="changeZoom(0.5)" title="Zoomer"><i class="fas fa-plus"></i></button>
+                        <button class="zoom-btn" onclick="resetZoom()" title="Réinitialiser"><i class="fas fa-compress-arrows-alt"></i></button>
+                        <span class="zoom-hint">Molette ou double-clic pour zoomer</span>
+                    </div>
                 </div>
             `;
+
+            attachZoomEvents();
         }
 
-        function backToGrid() { isLightboxView = false; renderPhotoGrid(); }
-        function nextPhoto(e) { if(e) e.stopPropagation(); if(flatPhotos.length === 0) return; currentPhotoIndex = (currentPhotoIndex + 1) % flatPhotos.length; renderLightbox(); }
-        function prevPhoto(e) { if(e) e.stopPropagation(); if(flatPhotos.length === 0) return; currentPhotoIndex = (currentPhotoIndex - 1 + flatPhotos.length) % flatPhotos.length; renderLightbox(); }
+        function attachZoomEvents() {
+            const stage = document.getElementById('lightbox-stage');
+            const img = document.getElementById('lightbox-active-img');
+            if (!stage || !img) return;
+
+            // 1. Zoom à la molette
+            stage.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const delta = e.deltaY < 0 ? 0.25 : -0.25;
+                changeZoom(delta);
+            }, { passive: false });
+
+            // 2. Double-clic pour zoomer / réinitialiser
+            img.addEventListener('dblclick', (e) => {
+                e.preventDefault();
+                if (zoomScale > 1) {
+                    resetZoom();
+                } else {
+                    zoomScale = 2.5;
+                    applyZoomTransform();
+                }
+            });
+
+            // 3. Déplacement à la souris (Pan) quand zoomé
+            img.addEventListener('mousedown', (e) => {
+                if (zoomScale <= 1) return;
+                e.preventDefault();
+                isDragging = true;
+                dragStartX = e.clientX - panX;
+                dragStartY = e.clientY - panY;
+                img.classList.add('is-dragging');
+            });
+
+            window.addEventListener('mousemove', onMouseMove);
+            window.addEventListener('mouseup', onMouseUp);
+
+            // 4. Tactile (Mobile) : glisser quand zoomé
+            let touchDragStartX = 0, touchDragStartY = 0;
+            img.addEventListener('touchstart', (e) => {
+                if (zoomScale > 1 && e.touches.length === 1) {
+                    isDragging = true;
+                    touchDragStartX = e.touches[0].clientX - panX;
+                    touchDragStartY = e.touches[0].clientY - panY;
+                    img.classList.add('is-dragging');
+                }
+            }, { passive: true });
+
+            img.addEventListener('touchmove', (e) => {
+                if (!isDragging || zoomScale <= 1 || e.touches.length !== 1) return;
+                panX = e.touches[0].clientX - touchDragStartX;
+                panY = e.touches[0].clientY - touchDragStartY;
+                applyZoomTransform();
+            }, { passive: true });
+
+            img.addEventListener('touchend', () => {
+                isDragging = false;
+                img.classList.remove('is-dragging');
+            });
+        }
+
+        function onMouseMove(e) {
+            if (!isDragging || zoomScale <= 1) return;
+            panX = e.clientX - dragStartX;
+            panY = e.clientY - dragStartY;
+            applyZoomTransform();
+        }
+
+        function onMouseUp() {
+            if (!isDragging) return;
+            isDragging = false;
+            const img = document.getElementById('lightbox-active-img');
+            if (img) img.classList.remove('is-dragging');
+        }
+
+        function backToGrid() {
+            isLightboxView = false;
+            document.getElementById('modal-overlay').classList.remove('lightbox-mode');
+            renderPhotoGrid();
+        }
+
+        function nextPhoto(e) {
+            if (e) e.stopPropagation();
+            if (flatPhotos.length === 0) return;
+            currentPhotoIndex = (currentPhotoIndex + 1) % flatPhotos.length;
+            renderLightbox();
+        }
+
+        function prevPhoto(e) {
+            if (e) e.stopPropagation();
+            if (flatPhotos.length === 0) return;
+            currentPhotoIndex = (currentPhotoIndex - 1 + flatPhotos.length) % flatPhotos.length;
+            renderLightbox();
+        }
 
         function openVideoModal(key) {
-            const data = videoGalleries[key]; if(!data) return;
+            const data = videoGalleries[key]; if (!data) return;
+            document.getElementById('modal-overlay').classList.remove('lightbox-mode');
             document.getElementById('modal-title').textContent = data.title;
             const body = document.getElementById('modal-body');
             let html = '';
             data.sections.forEach(sec => {
-                if(sec.heading) html += `<h4 class="video-section-title">${sec.heading}</h4>`;
+                if (sec.heading) html += `<h4 class="video-section-title">${sec.heading}</h4>`;
                 html += '<div class="video-grid">';
                 sec.videos.forEach(url => {
                     html += `<div class="video-card"><div class="video-wrapper"><iframe src="${url}?rel=0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></div>`;
@@ -957,8 +1210,13 @@
         }
 
         function showModal() { document.getElementById('modal-overlay').classList.add('active'); document.body.style.overflow = 'hidden'; }
-        function closeModal() { document.getElementById('modal-overlay').classList.remove('active'); document.body.style.overflow = 'auto'; document.getElementById('modal-body').innerHTML = ''; isLightboxView = false; }
-        function handleBackdropClick(e) { if(e.target.id === 'modal-overlay') closeModal(); }
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.remove('active', 'lightbox-mode');
+            document.body.style.overflow = 'auto';
+            document.getElementById('modal-body').innerHTML = '';
+            isLightboxView = false;
+        }
+        function handleBackdropClick(e) { if (e.target.id === 'modal-overlay') closeModal(); }
 
         document.addEventListener('keydown', function(e) {
             const modal = document.getElementById('modal-overlay');
@@ -971,7 +1229,10 @@
         modalEl.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
         modalEl.addEventListener('touchend', e => {
             touchEndX = e.changedTouches[0].screenX;
-            if(isLightboxView) { if(touchEndX < touchStartX - 40) nextPhoto(); if(touchEndX > touchStartX + 40) prevPhoto(); }
+            if(isLightboxView && zoomScale <= 1) {
+                if(touchEndX < touchStartX - 40) nextPhoto();
+                if(touchEndX > touchStartX + 40) prevPhoto();
+            }
         }, { passive: true });
 
         const form = document.getElementById("contact-form");
